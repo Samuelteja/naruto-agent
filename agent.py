@@ -523,7 +523,9 @@ import json
 def get_commvault_logs_for_job(commcell: Commcell, job_id: int, log_files: list) -> dict:
     """
     Fetches requested log files directly from the CommServe client.
-    This is a reliable method for getting central logs like JobManager.log.
+        This is a reliable method for getting central logs like JobManager.log.
+        Future Enhancement: As of now we are getting logs onyl from CS but couldnt
+        figure out a way on how to read from the access nodes so this has to be implemented.
     """
     print(f"Naruto: Starting log fetch from CommServe for job {job_id}, files: {log_files}")
     
@@ -598,15 +600,15 @@ def scheduler_thread_worker(api_session, hokage_url):
     
     # --- Define the schedule for our missions ---
     # We pass the session and URL to the mission functions
-    schedule.every(15).minutes.do(run_job_ingestion_mission, session=api_session, hokage_url=hokage_url)
+    schedule.every(30).minutes.do(run_job_ingestion_mission, session=api_session, hokage_url=hokage_url)
     schedule.every(5).minutes.do(run_alert_ingestion_mission, session=api_session, hokage_url=hokage_url)
     schedule.every(24).hours.do(run_asset_reconciliation_mission, session=api_session, hokage_url=hokage_url)
 
     # --- Run missions once immediately on startup ---
     print("Scheduler Thread: Performing initial data collection on startup...")
-    run_job_ingestion_mission(api_session, hokage_url)
-    run_alert_ingestion_mission(api_session, hokage_url)
-    run_asset_reconciliation_mission(api_session, hokage_url)
+    run_job_ingestion_mission()
+    run_alert_ingestion_mission()
+    run_asset_reconciliation_mission()
     print("Scheduler Thread: Initial data collection complete. Starting scheduled runs...")
 
     # --- Main loop to run the scheduler ---
@@ -620,7 +622,7 @@ def listener_thread_worker(api_session, hokage_url):
     
     while True:
         try:
-            task_data = listen_for_tasks(api_session, hokage_url)
+            task_data = listen_for_tasks(api_session)
             
             if task_data and 'id' in task_data:
                 task_id = task_data['id']
@@ -654,6 +656,11 @@ def listener_thread_worker(api_session, hokage_url):
             time.sleep(30)
 
 # --- FINAL MAIN EXECUTION BLOCK ---
+"""
+Future Enhancement: 
+1. As of now we are getting logs onyl from CS but couldnt
+figure out a way on how to read from the access nodes so this has to be implemented.
+"""
 if __name__ == "__main__":
     load_dotenv()
     HOKAGE_URL = os.getenv("HOKAGE_API_URL")
