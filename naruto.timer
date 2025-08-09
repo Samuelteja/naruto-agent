@@ -1,0 +1,21 @@
+# /etc/systemd/system/naruto.timer
+# This file defines the schedule for running the Naruto agent service.
+
+[Unit]
+# A human-readable description of the timer's purpose.
+Description=Run Naruto Agent every 15 minutes
+
+[Timer]
+# Run the service for the first time 5 minutes after the server has booted up.
+OnBootSec=5min
+
+# After the first run, trigger the service every 15 minutes.
+# systemd will run the naruto.service file associated with this timer.
+OnUnitActiveSec=15min
+
+# The service unit that this timer controls.
+Unit=naruto.service
+
+[Install]
+# This enables the timer to be started on boot.
+WantedBy=timers.target

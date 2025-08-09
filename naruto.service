@@ -1,0 +1,33 @@
+# /etc/systemd/system/naruto.service
+# This file defines the Naruto agent as a systemd service.
+
+[Unit]
+# A human-readable description of the service.
+Description=Naruto Agent for Backup Assurance Platform
+
+# This service should only start after the network is fully available.
+After=network.target
+
+[Service]
+# 'simple' is the standard type for a script that runs continuously.
+Type=simple
+
+# For security, we will run the script as a dedicated, non-root user.
+# Our install script will create this user.
+User=naruto_user
+
+# The full path to the directory where we will install our agent.
+WorkingDirectory=/opt/naruto-agent
+
+# The exact command to execute. We use the full path to the Python
+# executable within our virtual environment for reliability.
+ExecStart=/opt/naruto-agent/venv/bin/python3 agent.py
+
+# A critical feature: If the script ever exits with an error, systemd will
+# automatically try to restart it.
+Restart=on-failure
+
+[Install]
+# This tells systemd to link this service to the standard multi-user startup target.
+# It enables the service to be started on boot.
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# naruto-agent/requirements.txt
+# For connecting to the Commvault API
+cvpysdk
+
+# For making HTTP requests to the Hokage API
+requests
+
+# For reading configuration from the .env file
+python-dotenv
+
+# For connecting to VMware vSphere API
+pyvmomi
+
+# For scheduling recurring tasks
+schedule
